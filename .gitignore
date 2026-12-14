@@ -14,7 +14,9 @@
 .cxx
 local.properties
 *.bak
-keystore.properties
-*.jks
+
+# Firma release: la pauta DSY1105 exige versionar el .jks y su configuración.
+# Solo se versionan mpaz-pro.jks y keystore.properties (keystore de demo académica).
 *.keystore
+keystore.properties.example
 
