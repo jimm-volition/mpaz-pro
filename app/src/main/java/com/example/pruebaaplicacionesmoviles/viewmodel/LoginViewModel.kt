@@ -150,7 +150,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
             } catch (e: HttpException) {
                 _mensaje.value = when (e.code()) {
-                    400, 401, 403 -> "Usuario o contraseña incorrectos"
+                    400, 401 -> "Usuario o contraseña incorrectos"
+                    403 -> "Tu cuenta está deshabilitada. Contacta al administrador."
                     else -> "Error del servidor: ${e.code()}"
                 }
             } catch (e: IOException) {
