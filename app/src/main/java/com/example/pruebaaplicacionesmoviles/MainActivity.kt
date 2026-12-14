@@ -22,7 +22,9 @@ import com.example.pruebaaplicacionesmoviles.ui.screens.UtpScreen
 import com.example.pruebaaplicacionesmoviles.ui.screens.UtpContenidoRemotoScreen
 import com.example.pruebaaplicacionesmoviles.ui.screens.UtpActividadesScreen
 import com.example.pruebaaplicacionesmoviles.ui.theme.PruebaAplicacionesMovilesTheme
+import com.example.pruebaaplicacionesmoviles.ui.screens.AdminScreen
 import com.example.pruebaaplicacionesmoviles.viewmodel.ActividadViewModel
+import com.example.pruebaaplicacionesmoviles.viewmodel.AdminViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.ContenidoViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.DocenteViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.LoginViewModel
@@ -60,6 +62,9 @@ class MainActivity : ComponentActivity() {
 
         val utpActividadesViewModel =
             ViewModelProvider(this)[UtpActividadesViewModel::class.java]
+
+        val adminViewModel =
+            ViewModelProvider(this)[AdminViewModel::class.java]
 
         setContent {
             PruebaAplicacionesMovilesTheme {
@@ -265,6 +270,16 @@ class MainActivity : ComponentActivity() {
                             viewModel = docenteViewModel,
                             onCerrarSesion = {
                                 contenidoViewModel.limpiar()
+                                loginViewModel.cerrarSesion()
+                            }
+                        )
+                    }
+
+                    Rol.ADMIN -> {
+                        AdminScreen(
+                            viewModel = adminViewModel,
+                            onCerrarSesion = {
+                                adminViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
                             }
                         )

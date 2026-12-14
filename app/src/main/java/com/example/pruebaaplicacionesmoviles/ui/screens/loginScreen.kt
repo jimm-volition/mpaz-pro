@@ -185,6 +185,7 @@ fun LoginScreen(loginViewModel: LoginViewModel) {
                                 Rol.ESTUDIANTE -> "Estudiante"
                                 Rol.DOCENTE -> "Docente"
                                 Rol.UTP -> "UTP"
+                                Rol.ADMIN -> "Administrador"
                             }
                         )
                     }

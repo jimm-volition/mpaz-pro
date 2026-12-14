@@ -87,4 +87,8 @@ object ApiCliente {
     val utpActividades: UtpActividadApi by lazy {
         retrofit.create(UtpActividadApi::class.java)
     }
+
+    val admin: AdminApi by lazy {
+        retrofit.create(AdminApi::class.java)
+    }
 }
