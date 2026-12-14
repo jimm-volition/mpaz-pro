@@ -129,7 +129,9 @@ val clasesDeLogica = fileTree(
 ) {
     include(
         "com/example/pruebaaplicacionesmoviles/viewmodel/**",
-        "com/example/pruebaaplicacionesmoviles/data/repository/**"
+        "com/example/pruebaaplicacionesmoviles/data/repository/**",
+        "com/example/pruebaaplicacionesmoviles/data/model/Perfil*",
+        "com/example/pruebaaplicacionesmoviles/data/model/Permiso*"
     )
 }
 

@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.AnimatedVisibility
+import com.example.pruebaaplicacionesmoviles.data.model.PerfilUsuario
 import com.example.pruebaaplicacionesmoviles.data.model.Rol
 import com.example.pruebaaplicacionesmoviles.ui.components.AvisoFormulario
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzul
@@ -188,12 +189,7 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.width(8.dp))
 
                         Text(
-                            text = when (rol) {
-                                Rol.ESTUDIANTE -> "Estudiante"
-                                Rol.DOCENTE -> "Docente"
-                                Rol.UTP -> "UTP"
-                                Rol.ADMIN -> "Administrador"
-                            }
+                            text = PerfilUsuario.para(rol).nombre
                         )
                     }
                 }

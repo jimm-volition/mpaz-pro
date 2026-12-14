@@ -63,6 +63,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.pruebaaplicacionesmoviles.core.network.UsuarioRemoto
+import com.example.pruebaaplicacionesmoviles.data.model.PerfilUsuario
 import com.example.pruebaaplicacionesmoviles.data.model.Rol
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzul
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzulClaro
@@ -72,15 +73,10 @@ import com.example.pruebaaplicacionesmoviles.ui.theme.MpazTexto
 import com.example.pruebaaplicacionesmoviles.viewmodel.AdminViewModel
 import kotlinx.coroutines.delay
 
-fun nombreRol(rol: Rol): String = when (rol) {
-    Rol.ESTUDIANTE -> "Estudiante"
-    Rol.DOCENTE -> "Docente"
-    Rol.UTP -> "UTP"
-    Rol.ADMIN -> "Administrador"
-}
+fun nombreRol(rol: Rol): String = PerfilUsuario.para(rol).nombre
 
 private fun nombreRol(rol: String): String =
-    Rol.entries.firstOrNull { it.name == rol }?.let(::nombreRol) ?: rol
+    PerfilUsuario.desdeTexto(rol)?.nombre ?: rol
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -307,6 +303,15 @@ private fun FormularioUsuario(viewModel: AdminViewModel) {
                         label = { Text(nombreRol(rol)) }
                     )
                 }
+            }
+            // Polimorfismo: cada subclase de PerfilUsuario informa sus propios permisos.
+            estado.rol?.let { rol ->
+                val perfil = PerfilUsuario.para(rol)
+                Text(
+                    "Podrá: " + perfil.permisos.joinToString(" · ") { it.descripcion.lowercase() },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MpazAzul
+                )
             }
             if (estado.errores.rol.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -45,7 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import com.example.pruebaaplicacionesmoviles.data.model.Rol
+import androidx.compose.material.icons.filled.CheckCircle
+import com.example.pruebaaplicacionesmoviles.data.model.PerfilUsuario
 import com.example.pruebaaplicacionesmoviles.ui.components.AvisoFormulario
 import com.example.pruebaaplicacionesmoviles.ui.components.CampoFormulario
 import com.example.pruebaaplicacionesmoviles.ui.components.SelectorPregunta
@@ -63,6 +64,7 @@ fun PerfilScreen(
     onVolver: () -> Unit
 ) {
     val estado by viewModel.estado.collectAsState()
+    val perfil = PerfilUsuario.desdeTexto(estado.rol)
 
     LaunchedEffect(Unit) { viewModel.cargar() }
 
@@ -109,8 +111,7 @@ fun PerfilScreen(
                     Text(
                         buildString {
                             append(estado.codigo)
-                            Rol.entries.firstOrNull { it.name == estado.rol }
-                                ?.let { append(" · ").append(nombreRol(it)) }
+                            perfil?.let { append(" · ").append(it.nombre) }
                         },
                         color = MpazAzulClaro
                     )
@@ -119,6 +120,36 @@ fun PerfilScreen(
         }
 
         if (estado.cargando) LinearProgressIndicator(Modifier.fillMaxWidth())
+
+        // Permisos del rol: cada subclase de PerfilUsuario define los suyos (polimorfismo).
+        AnimatedVisibility(visible = perfil != null, enter = fadeIn() + expandVertically()) {
+            perfil?.let { p ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text("Tu rol: ${p.nombre}", fontWeight = FontWeight.Bold, color = MpazTexto)
+                        Text(p.descripcion(), color = MpazTexto)
+                        p.permisos.forEach { permiso ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Filled.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MpazAzul
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(permiso.descripcion, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         AnimatedVisibility(
             visible = estado.mensaje != null,
