@@ -91,4 +91,8 @@ object ApiCliente {
     val admin: AdminApi by lazy {
         retrofit.create(AdminApi::class.java)
     }
+
+    val cuenta: CuentaApi by lazy {
+        retrofit.create(CuentaApi::class.java)
+    }
 }

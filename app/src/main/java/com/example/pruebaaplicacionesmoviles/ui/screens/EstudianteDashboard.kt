@@ -70,7 +70,7 @@ fun EstudianteDashboard(
                     .padding(20.dp)
             ) {
                 Text(
-                    text = "¡Hola, ${usuario?.alias ?: "estudiante"}! 👋",
+                    text = (usuario?.perfil?.saludo(usuario.alias) ?: "¡Hola, estudiante!") + " 👋",
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.headlineSmall

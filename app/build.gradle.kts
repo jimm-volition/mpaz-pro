@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    jacoco
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -59,6 +60,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Instrumenta los tests unitarios con JaCoCo (cobertura).
+            enableUnitTestCoverage = true
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
@@ -74,6 +79,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    testOptions {
+        // Las clases de android.jar devuelven valores por defecto en tests JVM.
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -108,6 +118,56 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// ---------- Cobertura de la lógica (pauta: ≥80%) ----------
+// Mide solo ViewModels y repositorios: la UI de Compose, el código generado por Room,
+// las entidades y las interfaces Retrofit no se prueban con tests unitarios.
+
+val clasesDeLogica = fileTree(
+    layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+) {
+    include(
+        "com/example/pruebaaplicacionesmoviles/viewmodel/**",
+        "com/example/pruebaaplicacionesmoviles/data/repository/**",
+        "com/example/pruebaaplicacionesmoviles/data/model/Perfil*",
+        "com/example/pruebaaplicacionesmoviles/data/model/Permiso*"
+    )
+}
+
+val datosDeCobertura = layout.buildDirectory.file(
+    "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
+)
+
+tasks.register<JacocoReport>("reporteCobertura") {
+    group = "verification"
+    description = "Corre los tests y genera el reporte de cobertura de la lógica (HTML y XML)."
+    dependsOn("testDebugUnitTest")
+    classDirectories.setFrom(clasesDeLogica)
+    sourceDirectories.setFrom("src/main/java")
+    executionData.setFrom(datosDeCobertura)
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+        html.outputLocation.set(layout.buildDirectory.dir("reports/cobertura-logica"))
+    }
+}
+
+tasks.register<JacocoCoverageVerification>("verificarCobertura") {
+    group = "verification"
+    description = "Falla si la cobertura de líneas de la lógica es menor a 80%."
+    dependsOn("reporteCobertura")
+    classDirectories.setFrom(clasesDeLogica)
+    sourceDirectories.setFrom("src/main/java")
+    executionData.setFrom(datosDeCobertura)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
 }
 
 val adbSdk = androidComponents.sdkComponents.adb

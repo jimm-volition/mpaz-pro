@@ -1,6 +1,16 @@
 package com.example.pruebaaplicacionesmoviles.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.pruebaaplicacionesmoviles.viewmodel.AdminCursosViewModel
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -23,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Edit
@@ -62,6 +73,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.pruebaaplicacionesmoviles.core.network.UsuarioRemoto
+import com.example.pruebaaplicacionesmoviles.data.model.PerfilUsuario
 import com.example.pruebaaplicacionesmoviles.data.model.Rol
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzul
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzulClaro
@@ -71,23 +83,21 @@ import com.example.pruebaaplicacionesmoviles.ui.theme.MpazTexto
 import com.example.pruebaaplicacionesmoviles.viewmodel.AdminViewModel
 import kotlinx.coroutines.delay
 
-fun nombreRol(rol: Rol): String = when (rol) {
-    Rol.ESTUDIANTE -> "Estudiante"
-    Rol.DOCENTE -> "Docente"
-    Rol.UTP -> "UTP"
-    Rol.ADMIN -> "Administrador"
-}
+fun nombreRol(rol: Rol): String = PerfilUsuario.para(rol).nombre
 
 private fun nombreRol(rol: String): String =
-    Rol.entries.firstOrNull { it.name == rol }?.let(::nombreRol) ?: rol
+    PerfilUsuario.desdeTexto(rol)?.nombre ?: rol
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScreen(
     viewModel: AdminViewModel,
-    onCerrarSesion: () -> Unit
+    cursosViewModel: AdminCursosViewModel,
+    onCerrarSesion: () -> Unit,
+    onPerfil: () -> Unit = {}
 ) {
     val estado by viewModel.estado.collectAsState()
+    var pestana by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.cargarUsuarios() }
 
@@ -110,13 +120,20 @@ fun AdminScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Cuentas y roles de MPAZ PRO",
+                            "Cuentas, cursos y matrículas",
                             color = MpazAzulClaro,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                 },
                 actions = {
+                    IconButton(onClick = onPerfil) {
+                        Icon(
+                            Icons.Filled.AccountCircle,
+                            contentDescription = "Mi perfil",
+                            tint = Color.White
+                        )
+                    }
                     Button(
                         onClick = onCerrarSesion,
                         colors = ButtonDefaults.buttonColors(
@@ -130,7 +147,7 @@ fun AdminScreen(
             )
         },
         floatingActionButton = {
-            if (!estado.formularioVisible) {
+            if (pestana == 0 && !estado.formularioVisible) {
                 ExtendedFloatingActionButton(
                     onClick = viewModel::nuevoUsuario,
                     icon = { Icon(Icons.Filled.PersonAdd, contentDescription = null) },
@@ -141,10 +158,26 @@ fun AdminScreen(
             }
         }
     ) { padding ->
+      Column(Modifier.fillMaxSize().padding(padding)) {
+        TabRow(selectedTabIndex = pestana) {
+            Tab(selected = pestana == 0, onClick = { pestana = 0 }, text = { Text("Usuarios") })
+            Tab(selected = pestana == 1, onClick = { pestana = 1 }, text = { Text("Cursos") })
+        }
+        AnimatedContent(
+            targetState = pestana,
+            transitionSpec = {
+                val avanza = targetState > initialState
+                (slideInHorizontally { if (avanza) it else -it } + fadeIn()) togetherWith
+                    (slideOutHorizontally { if (avanza) -it else it } + fadeOut())
+            },
+            label = "pestanaAdmin"
+        ) { actual ->
+        if (actual == 1) {
+            AdminCursosContenido(cursosViewModel)
+        } else
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -227,6 +260,8 @@ fun AdminScreen(
 
             item { Spacer(Modifier.padding(40.dp)) }
         }
+        }
+      }
     }
 }
 
@@ -298,6 +333,15 @@ private fun FormularioUsuario(viewModel: AdminViewModel) {
                         label = { Text(nombreRol(rol)) }
                     )
                 }
+            }
+            // Polimorfismo: cada subclase de PerfilUsuario informa sus propios permisos.
+            estado.rol?.let { rol ->
+                val perfil = PerfilUsuario.para(rol)
+                Text(
+                    "Podrá: " + perfil.permisos.joinToString(" · ") { it.descripcion.lowercase() },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MpazAzul
+                )
             }
             if (estado.errores.rol.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

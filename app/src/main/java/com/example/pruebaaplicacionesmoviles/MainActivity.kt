@@ -3,6 +3,18 @@ package com.example.pruebaaplicacionesmoviles
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import com.example.pruebaaplicacionesmoviles.ui.screens.PerfilScreen
+import com.example.pruebaaplicacionesmoviles.ui.screens.RecuperarClaveScreen
+import com.example.pruebaaplicacionesmoviles.ui.screens.RegistroScreen
+import com.example.pruebaaplicacionesmoviles.viewmodel.CuentaViewModel
+import com.example.pruebaaplicacionesmoviles.viewmodel.PerfilViewModel
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
@@ -25,6 +37,7 @@ import com.example.pruebaaplicacionesmoviles.ui.theme.PruebaAplicacionesMovilesT
 import com.example.pruebaaplicacionesmoviles.ui.screens.AdminScreen
 import com.example.pruebaaplicacionesmoviles.viewmodel.ActividadViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.AdminViewModel
+import com.example.pruebaaplicacionesmoviles.viewmodel.AdminCursosViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.ContenidoViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.DocenteViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.LoginViewModel
@@ -32,6 +45,9 @@ import com.example.pruebaaplicacionesmoviles.viewmodel.UtpViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.UtpContenidosViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.UtpActividadesViewModel
 import com.example.pruebaaplicacionesmoviles.core.network.ApiCliente
+
+/** Pantallas accesibles sin iniciar sesión. */
+enum class PantallaPublica { LOGIN, REGISTRO, RECUPERAR }
 
 class MainActivity : ComponentActivity() {
 
@@ -66,16 +82,104 @@ class MainActivity : ComponentActivity() {
         val adminViewModel =
             ViewModelProvider(this)[AdminViewModel::class.java]
 
+        val adminCursosViewModel =
+            ViewModelProvider(this)[AdminCursosViewModel::class.java]
+
+        val cuentaViewModel =
+            ViewModelProvider(this)[CuentaViewModel::class.java]
+
+        val perfilViewModel =
+            ViewModelProvider(this)[PerfilViewModel::class.java]
+
         setContent {
             PruebaAplicacionesMovilesTheme {
 
                 val usuarioActual by
                 loginViewModel.usuarioAutenticado.collectAsState()
 
-                when (usuarioActual?.rol) {
+                // Navegación sin sesión: login, registro o recuperación.
+                var pantallaPublica by remember {
+                    mutableStateOf(PantallaPublica.LOGIN)
+                }
+
+                // Con sesión: la pantalla de perfil se abre sobre la del rol.
+                var verPerfil by remember { mutableStateOf(false) }
+                val abrirPerfil = { verPerfil = true }
+
+                LaunchedEffect(usuarioActual) {
+                    if (usuarioActual == null) {
+                        verPerfil = false
+                        perfilViewModel.limpiar()
+                    }
+                }
+
+                BackHandler(
+                    enabled = verPerfil ||
+                        (usuarioActual == null && pantallaPublica != PantallaPublica.LOGIN)
+                ) {
+                    if (verPerfil) verPerfil = false
+                    else pantallaPublica = PantallaPublica.LOGIN
+                }
+
+                if (usuarioActual != null && verPerfil) {
+                    PerfilScreen(
+                        viewModel = perfilViewModel,
+                        onVolver = { verPerfil = false }
+                    )
+                } else when (usuarioActual?.rol) {
 
                     null -> {
-                        LoginScreen(loginViewModel)
+                        AnimatedContent(
+                            targetState = pantallaPublica,
+                            transitionSpec = {
+                                val haciaAdelante = targetState != PantallaPublica.LOGIN
+                                (slideInHorizontally { if (haciaAdelante) it else -it } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { if (haciaAdelante) -it else it } + fadeOut())
+                            },
+                            label = "pantallaPublica"
+                        ) { pantalla ->
+                            when (pantalla) {
+                                PantallaPublica.LOGIN -> LoginScreen(
+                                    loginViewModel = loginViewModel,
+                                    onRegistrarse = {
+                                        pantallaPublica = PantallaPublica.REGISTRO
+                                    },
+                                    onOlvideClave = {
+                                        pantallaPublica = PantallaPublica.RECUPERAR
+                                    }
+                                )
+
+                                PantallaPublica.REGISTRO -> RegistroScreen(
+                                    viewModel = cuentaViewModel,
+                                    onVolver = {
+                                        pantallaPublica = PantallaPublica.LOGIN
+                                    },
+                                    onRegistrado = { codigo ->
+                                        loginViewModel.prepararIngreso(
+                                            codigo,
+                                            Rol.ESTUDIANTE,
+                                            "Cuenta $codigo creada. Ingresa con tu contraseña."
+                                        )
+                                        pantallaPublica = PantallaPublica.LOGIN
+                                    }
+                                )
+
+                                PantallaPublica.RECUPERAR -> RecuperarClaveScreen(
+                                    viewModel = cuentaViewModel,
+                                    onVolver = {
+                                        pantallaPublica = PantallaPublica.LOGIN
+                                    },
+                                    onRecuperada = { codigo ->
+                                        loginViewModel.prepararIngreso(
+                                            codigo,
+                                            null,
+                                            "Contraseña actualizada. Ingresa con la nueva."
+                                        )
+                                        pantallaPublica = PantallaPublica.LOGIN
+                                    }
+                                )
+                            }
+                        }
                     }
 
                     Rol.ESTUDIANTE -> {
@@ -211,14 +315,21 @@ class MainActivity : ComponentActivity() {
                                             .statusBarsPadding()
                                     ) {
 
-                                        Button(
-                                            onClick = {
-                                                contenidoViewModel.limpiar()
-                                                loginViewModel.cerrarSesion()
-                                            },
-                                            modifier = Modifier.padding(8.dp)
-                                        ) {
-                                            Text("Cerrar sesión")
+                                        Row(modifier = Modifier.padding(8.dp)) {
+                                            Button(
+                                                onClick = {
+                                                    contenidoViewModel.limpiar()
+                                                    loginViewModel.cerrarSesion()
+                                                }
+                                            ) {
+                                                Text("Cerrar sesión")
+                                            }
+
+                                            Spacer(modifier = Modifier.width(8.dp))
+
+                                            OutlinedButton(onClick = abrirPerfil) {
+                                                Text("Mi perfil")
+                                            }
                                         }
 
                                         if (contenidoEstado.cargando) {
@@ -271,17 +382,21 @@ class MainActivity : ComponentActivity() {
                             onCerrarSesion = {
                                 contenidoViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
-                            }
+                            },
+                            onPerfil = abrirPerfil
                         )
                     }
 
                     Rol.ADMIN -> {
                         AdminScreen(
                             viewModel = adminViewModel,
+                            cursosViewModel = adminCursosViewModel,
                             onCerrarSesion = {
                                 adminViewModel.limpiar()
+                                adminCursosViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
-                            }
+                            },
+                            onPerfil = abrirPerfil
                         )
                     }
 
@@ -293,6 +408,7 @@ class MainActivity : ComponentActivity() {
                                 utpActividadesViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
                             },
+                            onPerfil = abrirPerfil,
                             actividadesDelObjetivo = { objetivoId, codigo, volver ->
                                 UtpActividadesScreen(
                                     objetivoId = objetivoId,

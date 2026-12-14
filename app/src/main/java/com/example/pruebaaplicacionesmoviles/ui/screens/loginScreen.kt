@@ -19,7 +19,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.AnimatedVisibility
+import com.example.pruebaaplicacionesmoviles.data.model.PerfilUsuario
 import com.example.pruebaaplicacionesmoviles.data.model.Rol
+import com.example.pruebaaplicacionesmoviles.ui.components.AvisoFormulario
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzul
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazAzulClaro
 import com.example.pruebaaplicacionesmoviles.ui.theme.MpazFondo
@@ -27,7 +30,11 @@ import com.example.pruebaaplicacionesmoviles.ui.theme.MpazTexto
 import com.example.pruebaaplicacionesmoviles.viewmodel.LoginViewModel
 
 @Composable
-fun LoginScreen(loginViewModel: LoginViewModel) {
+fun LoginScreen(
+    loginViewModel: LoginViewModel,
+    onRegistrarse: () -> Unit = {},
+    onOlvideClave: () -> Unit = {}
+) {
 
     val usuario by loginViewModel.usuario.collectAsState()
     val clave by loginViewModel.clave.collectAsState()
@@ -40,6 +47,7 @@ fun LoginScreen(loginViewModel: LoginViewModel) {
     val errorClave by loginViewModel.errorClave.collectAsState()
     val errorRol by loginViewModel.errorRol.collectAsState()
     val cargando by loginViewModel.cargando.collectAsState()
+    val aviso by loginViewModel.aviso.collectAsState()
 
     Column(
         modifier = Modifier
@@ -181,12 +189,7 @@ fun LoginScreen(loginViewModel: LoginViewModel) {
                         Spacer(modifier = Modifier.width(8.dp))
 
                         Text(
-                            text = when (rol) {
-                                Rol.ESTUDIANTE -> "Estudiante"
-                                Rol.DOCENTE -> "Docente"
-                                Rol.UTP -> "UTP"
-                                Rol.ADMIN -> "Administrador"
-                            }
+                            text = PerfilUsuario.para(rol).nombre
                         )
                     }
                 }
@@ -228,6 +231,26 @@ fun LoginScreen(loginViewModel: LoginViewModel) {
                         color = MaterialTheme.colorScheme.error
                     )
                 }
+
+                AnimatedVisibility(visible = aviso.isNotEmpty()) {
+                    AvisoFormulario(aviso, esError = false)
+                }
+
+                TextButton(
+                    onClick = onOlvideClave,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text("¿Olvidaste tu contraseña?")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("¿Eres estudiante nuevo?", color = MpazTexto)
+            TextButton(onClick = onRegistrarse) {
+                Text("Crear cuenta", fontWeight = FontWeight.Bold)
             }
         }
     }

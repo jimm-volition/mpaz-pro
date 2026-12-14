@@ -43,6 +43,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     private val _mensaje = MutableStateFlow("")
     val mensaje = _mensaje.asStateFlow()
 
+    /** Aviso positivo (ej. "cuenta creada"), distinto de los errores. */
+    private val _aviso = MutableStateFlow("")
+    val aviso = _aviso.asStateFlow()
+
     private val _cargando = MutableStateFlow(false)
     val cargando = _cargando.asStateFlow()
 
@@ -67,8 +71,21 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _mensaje.value = ""
     }
 
+    /** Deja el login listo tras registrarse o recuperar la clave. */
+    fun prepararIngreso(codigo: String, rol: Rol?, aviso: String) {
+        _usuario.value = codigo
+        _clave.value = ""
+        _rolSeleccionado.value = rol
+        _errorUsuario.value = ""
+        _errorClave.value = ""
+        _errorRol.value = ""
+        _mensaje.value = ""
+        _aviso.value = aviso
+    }
+
     fun validarLogin() {
         if (_cargando.value) return
+        _aviso.value = ""
 
         val codigo = _usuario.value.trim().uppercase()
         val contrasena = _clave.value
@@ -177,6 +194,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         _errorClave.value = ""
         _errorRol.value = ""
         _mensaje.value = ""
+        _aviso.value = ""
     }
 }
 
