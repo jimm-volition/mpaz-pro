@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Button
@@ -71,7 +72,8 @@ import java.util.TimeZone
 @Composable
 fun DocenteScreen(
     viewModel: DocenteViewModel,
-    onCerrarSesion: () -> Unit = {}
+    onCerrarSesion: () -> Unit = {},
+    onPerfil: () -> Unit = {}
 ) {
     val estado by viewModel.estado.collectAsState()
     var mostrarInicio by remember { mutableStateOf(false) }
@@ -137,6 +139,13 @@ fun DocenteScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onPerfil) {
+                        Icon(
+                            Icons.Filled.AccountCircle,
+                            contentDescription = "Mi perfil",
+                            tint = Color.White
+                        )
+                    }
                     Button(
                         onClick = onCerrarSesion,
                         colors = ButtonDefaults.buttonColors(

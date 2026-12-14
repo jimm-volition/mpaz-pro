@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,7 @@ import com.example.pruebaaplicacionesmoviles.ui.components.BuscadorWikimedia
 fun UtpContenidoRemotoScreen(
     viewModel: UtpContenidosViewModel,
     onVolver: () -> Unit,
+    onPerfil: () -> Unit = {},
     // Subpantalla de actividades/pruebas (integrante B). Recibe id y código del OA y cómo volver.
     actividadesDelObjetivo: (@Composable (objetivoId: Int, codigo: String, onVolver: () -> Unit) -> Unit)? = null
 ) {
@@ -198,12 +200,19 @@ fun UtpContenidoRemotoScreen(
             else -> "Materiales educativos"
         }
 
-        TextButton(
-            onClick = {
-                if (paso == 1) onVolver() else paso -= 1
-            },
-            modifier = Modifier.padding(bottom = 4.dp)
-        ) { Text(if (paso == 1) "← Salir de UTP" else "← Volver al paso anterior") }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+        ) {
+            TextButton(
+                onClick = {
+                    if (paso == 1) onVolver() else paso -= 1
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text(if (paso == 1) "← Salir de UTP" else "← Volver al paso anterior") }
+
+            TextButton(onClick = onPerfil) { Text("Mi perfil") }
+        }
 
         Surface(
             shape = RoundedCornerShape(20.dp),

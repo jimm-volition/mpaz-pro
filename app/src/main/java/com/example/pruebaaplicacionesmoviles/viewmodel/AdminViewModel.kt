@@ -28,8 +28,6 @@ data class ErroresUsuario(
 /** Reglas del formulario de usuario, sin dependencias de Android (testeable). */
 object ValidadorUsuario {
 
-    private val patronCodigo = Regex("^[A-Z0-9]{3,30}$")
-
     fun validar(
         codigo: String,
         nombre: String,
@@ -37,25 +35,10 @@ object ValidadorUsuario {
         rol: Rol?,
         esEdicion: Boolean
     ): ErroresUsuario = ErroresUsuario(
-        codigo = when {
-            codigo.isBlank() -> "Ingresa el código de usuario"
-            !patronCodigo.matches(codigo.trim().uppercase()) ->
-                "Solo letras y números (3 a 30 caracteres)"
-            else -> ""
-        },
-        nombre = when {
-            nombre.isBlank() -> "Ingresa el nombre completo"
-            nombre.trim().length < 3 -> "El nombre es demasiado corto"
-            nombre.length > 150 -> "Máximo 150 caracteres"
-            else -> ""
-        },
-        clave = when {
-            clave.isEmpty() && esEdicion -> ""
-            clave.isEmpty() -> "Ingresa una contraseña"
-            clave.length < 8 -> "Mínimo 8 caracteres"
-            clave.length > 72 -> "Máximo 72 caracteres"
-            else -> ""
-        },
+        codigo = ValidadorCuenta.codigo(codigo),
+        nombre = ValidadorCuenta.nombre(nombre),
+        // Al editar, la clave vacía significa "no cambiarla".
+        clave = if (clave.isEmpty() && esEdicion) "" else ValidadorCuenta.clave(clave),
         rol = if (rol == null) "Selecciona un rol" else ""
     )
 }

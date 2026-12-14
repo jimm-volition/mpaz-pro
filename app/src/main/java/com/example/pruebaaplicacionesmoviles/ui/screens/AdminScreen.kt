@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Edit
@@ -85,7 +86,8 @@ private fun nombreRol(rol: String): String =
 @Composable
 fun AdminScreen(
     viewModel: AdminViewModel,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onPerfil: () -> Unit = {}
 ) {
     val estado by viewModel.estado.collectAsState()
 
@@ -117,6 +119,13 @@ fun AdminScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onPerfil) {
+                        Icon(
+                            Icons.Filled.AccountCircle,
+                            contentDescription = "Mi perfil",
+                            tint = Color.White
+                        )
+                    }
                     Button(
                         onClick = onCerrarSesion,
                         colors = ButtonDefaults.buttonColors(
