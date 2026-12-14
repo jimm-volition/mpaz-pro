@@ -30,7 +30,7 @@ Proyecto de **DSY1105 · Desarrollo de Aplicaciones Móviles** (Duoc UC).
 | **Estudiante** | `EST01` | Ver unidades y materiales **publicados**, escuchar el contenido (TTS), responder prácticas y la prueba final |
 | **Docente** | `DOC01` | Ver su curso y estudiantes, asignar objetivos, ver resultados, generar, validar y abrir informes PDF |
 | **UTP** | `UTP01` | Crear y editar unidades, objetivos, materiales, actividades, pruebas y preguntas; llevarlos de `BORRADOR` a `PUBLICADO`; subir imágenes |
-| **Administrador** | `ADM01` | Crear, editar, filtrar y activar o desactivar cuentas de cualquier rol |
+| **Administrador** | `ADM01` | Crear, editar, filtrar y activar o desactivar cuentas de cualquier rol; crear cursos con su docente; matricular estudiantes y activar o desactivar matrículas |
 
 - **Clave de todos los usuarios demo:** `demo1234`.
 - **Respuesta de seguridad demo:** `firulais` (pregunta: *¿Cuál es el nombre de tu primera mascota?*).
@@ -166,7 +166,7 @@ La APK usa la misma URL local que el debug, así que necesita el backend y el t�
 
 ## Pruebas unitarias y cobertura
 
-Las pruebas usan **JUnit 4**, **MockK** y **kotlinx-coroutines-test**, y están en `app/src/test`. Hay **246 tests**.
+Las pruebas usan **JUnit 4**, **MockK** y **kotlinx-coroutines-test**, y están en `app/src/test`. Hay **265 tests**.
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest      # corre todos los tests
@@ -183,7 +183,7 @@ El reporte HTML queda en `app/build/reports/cobertura-logica/index.html`.
 |---|---|
 | `LoginViewModelTest` | Validación, JWT, rol incorrecto, 401, 403 y sin conexión |
 | `CuentaViewModelTest` · `PerfilViewModelTest` | Registro, recuperación en 2 pasos y edición de perfil |
-| `AdminViewModelTest` | CRUD de usuarios, filtros, activar y desactivar |
+| `AdminViewModelTest` · `AdminCursosViewModelTest` | CRUD de usuarios, cursos y matrículas; filtros, activar y desactivar |
 | `DocenteViewModelTest` | Curso, asignaciones, resultados e informe PDF |
 | `ActividadViewModelTest` | Prácticas, prueba final, intentos y envío |
 | `UtpContenidosViewModel*Test` · `UtpActividadesViewModelTest` | Flujo de contenido y evaluaciones de la UTP |

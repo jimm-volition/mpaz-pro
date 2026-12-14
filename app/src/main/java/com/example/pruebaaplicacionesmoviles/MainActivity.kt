@@ -37,6 +37,7 @@ import com.example.pruebaaplicacionesmoviles.ui.theme.PruebaAplicacionesMovilesT
 import com.example.pruebaaplicacionesmoviles.ui.screens.AdminScreen
 import com.example.pruebaaplicacionesmoviles.viewmodel.ActividadViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.AdminViewModel
+import com.example.pruebaaplicacionesmoviles.viewmodel.AdminCursosViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.ContenidoViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.DocenteViewModel
 import com.example.pruebaaplicacionesmoviles.viewmodel.LoginViewModel
@@ -80,6 +81,9 @@ class MainActivity : ComponentActivity() {
 
         val adminViewModel =
             ViewModelProvider(this)[AdminViewModel::class.java]
+
+        val adminCursosViewModel =
+            ViewModelProvider(this)[AdminCursosViewModel::class.java]
 
         val cuentaViewModel =
             ViewModelProvider(this)[CuentaViewModel::class.java]
@@ -386,8 +390,10 @@ class MainActivity : ComponentActivity() {
                     Rol.ADMIN -> {
                         AdminScreen(
                             viewModel = adminViewModel,
+                            cursosViewModel = adminCursosViewModel,
                             onCerrarSesion = {
                                 adminViewModel.limpiar()
+                                adminCursosViewModel.limpiar()
                                 loginViewModel.cerrarSesion()
                             },
                             onPerfil = abrirPerfil

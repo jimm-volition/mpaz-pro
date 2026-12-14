@@ -1,6 +1,16 @@
 package com.example.pruebaaplicacionesmoviles.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.pruebaaplicacionesmoviles.viewmodel.AdminCursosViewModel
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -82,10 +92,12 @@ private fun nombreRol(rol: String): String =
 @Composable
 fun AdminScreen(
     viewModel: AdminViewModel,
+    cursosViewModel: AdminCursosViewModel,
     onCerrarSesion: () -> Unit,
     onPerfil: () -> Unit = {}
 ) {
     val estado by viewModel.estado.collectAsState()
+    var pestana by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { viewModel.cargarUsuarios() }
 
@@ -108,7 +120,7 @@ fun AdminScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Cuentas y roles de MPAZ PRO",
+                            "Cuentas, cursos y matrículas",
                             color = MpazAzulClaro,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -135,7 +147,7 @@ fun AdminScreen(
             )
         },
         floatingActionButton = {
-            if (!estado.formularioVisible) {
+            if (pestana == 0 && !estado.formularioVisible) {
                 ExtendedFloatingActionButton(
                     onClick = viewModel::nuevoUsuario,
                     icon = { Icon(Icons.Filled.PersonAdd, contentDescription = null) },
@@ -146,10 +158,26 @@ fun AdminScreen(
             }
         }
     ) { padding ->
+      Column(Modifier.fillMaxSize().padding(padding)) {
+        TabRow(selectedTabIndex = pestana) {
+            Tab(selected = pestana == 0, onClick = { pestana = 0 }, text = { Text("Usuarios") })
+            Tab(selected = pestana == 1, onClick = { pestana = 1 }, text = { Text("Cursos") })
+        }
+        AnimatedContent(
+            targetState = pestana,
+            transitionSpec = {
+                val avanza = targetState > initialState
+                (slideInHorizontally { if (avanza) it else -it } + fadeIn()) togetherWith
+                    (slideOutHorizontally { if (avanza) -it else it } + fadeOut())
+            },
+            label = "pestanaAdmin"
+        ) { actual ->
+        if (actual == 1) {
+            AdminCursosContenido(cursosViewModel)
+        } else
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -232,6 +260,8 @@ fun AdminScreen(
 
             item { Spacer(Modifier.padding(40.dp)) }
         }
+        }
+      }
     }
 }
 
