@@ -17,7 +17,7 @@ Proyecto de **DSY1105 · Desarrollo de Aplicaciones Móviles** (Duoc UC).
 |---|---|
 | App Android (este repo) | [jimm-volition/mpaz-pro](https://github.com/jimm-volition/mpaz-pro) |
 | Microservicios (backend) | [gavaldesi-wq/Backend-Aplicaciones](https://github.com/gavaldesi-wq/Backend-Aplicaciones) |
-| Planificación (Trello) | _Pendiente: agregar enlace al tablero_ |
+| Planificación (Trello) | [trello.com/b/eZ90zVyF/mpaz-pro](https://trello.com/b/eZ90zVyF/mpaz-pro) |
 
 ---
 
@@ -215,7 +215,7 @@ app/src/main/java/com/example/pruebaaplicacionesmoviles/
 
 - **Commits por persona:** se ven con `git shortlog -sn` o en la pestaña *Contributors* de GitHub. El archivo `.mailmap` agrupa las dos identidades git de Gabriel.
 - **Ramas:** se trabaja en `juan`, `feature/gabriel` y `fix`, y se integra a `main` mediante pull requests.
-- **Planificación:** tablero Trello (_enlace pendiente_).
+- **Planificación:** [tablero Trello](https://trello.com/b/eZ90zVyF/mpaz-pro). Cada tarjeta enlaza al commit que la respalda.
 
 ## Notas
 - Los usuarios y contenidos de demostración son **ficticios**.
