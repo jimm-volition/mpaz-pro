@@ -60,6 +60,7 @@ Los permisos de cada rol se aplican en el backend (`@PreAuthorize` / `hasRole`) 
 | Almacenamiento externo | **MySQL** de cada microservicio, a través del API Gateway |
 | Recursos nativos | **Photo Picker** (UTP sube imágenes), **TextToSpeech** (estudiante escucha el material), **FileProvider + Intent** (docente abre el informe PDF) |
 | API externa | **Wikimedia Commons** con Retrofit: buscador de imágenes de referencia, separado de los datos propios |
+| Identidad visual | Nombre **MPAZ PRO**, ícono propio (libro y estrella, vector adaptativo en `res/drawable/ic_launcher_*`) y paleta azul MPAZ (`ui/theme/Color.kt`) |
 | Animaciones | `AnimatedContent` (navegación login/registro/recuperación y pasos), `AnimatedVisibility`, `animateColorAsState`, `animateFloatAsState`, `animateItem` |
 | Pruebas unitarias | JUnit + MockK + kotlinx-coroutines-test. **95% de líneas** de la lógica (ver [Pruebas](#pruebas-unitarias-y-cobertura)) |
 

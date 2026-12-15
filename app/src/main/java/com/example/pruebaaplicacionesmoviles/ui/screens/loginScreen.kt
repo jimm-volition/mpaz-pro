@@ -153,7 +153,7 @@ fun LoginScreen(
                 }
 
                 Text(
-                    text = "Usuarios demo: UTP01, DOC01, EST01",
+                    text = "Usuarios demo: UTP01, DOC01, EST01, ADM01 (clave demo1234)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MpazTexto
                 )
